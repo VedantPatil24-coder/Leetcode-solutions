@@ -2054,3 +2054,125 @@ The triangle stores a total of `n(n + 1)/2` elements.
 **Core Formula:**
 
 `Current Element = Previous Row[j - 1] + Previous Row[j]`
+
+# 22. Generate Parentheses
+
+**LeetCode:** [22. Generate Parentheses](https://leetcode.com/problems/generate-parentheses/)  
+**Difficulty:** Medium  
+**Topics:** Backtracking, Recursion, Strings
+
+## Approach: Backtracking
+
+The goal is to generate all combinations of `n` pairs of parentheses that are **valid and balanced**.
+
+Instead of generating every possible combination and checking its validity, we build valid combinations step by step using backtracking.
+
+### Key Observations
+
+We maintain two counters:
+
+- `open`: Number of opening brackets `(` used.
+- `close`: Number of closing brackets `)` used.
+
+We follow two important conditions:
+
+1. **Add an opening bracket:** We can add `(` only when `open < n`, because we cannot use more than `n` opening brackets.
+2. **Add a closing bracket:** We can add `)` only when `close < open`, because a closing bracket can only be added if there is an unmatched opening bracket.
+
+These conditions ensure that every generated combination is valid.
+
+### Algorithm
+
+1. Initialize an empty string `curr`.
+2. Start recursion with `open = 0` and `close = 0`.
+3. If the length of `curr` becomes `2 * n`, add it to the result.
+4. If `open < n`:
+   - Add `(` to `curr`.
+   - Recursively call the function with `open + 1`.
+   - Remove the last character using `pop_back()` (backtracking).
+5. If `close < open`:
+   - Add `)` to `curr`.
+   - Recursively call the function with `close + 1`.
+   - Remove the last character using `pop_back()`.
+6. Return the result containing all valid combinations.
+
+### Code Explanation
+
+- `push_back()` adds a bracket to the current string.
+- Recursive calls explore all possible valid combinations.
+- `pop_back()` removes the recently added bracket to restore the previous state.
+- The `result` vector stores all completed valid combinations.
+
+### Example
+
+**Input:**
+```cpp
+n = 3
+```
+
+**Output:**
+```cpp
+["((()))", "(()())", "(())()", "()(())", "()()()"]
+```
+
+### Complexity Analysis
+
+Let `n` be the number of pairs of parentheses.
+
+- **Time Complexity:** \(O(4^n / \sqrt{n})\), which is proportional to the number of valid combinations (Catalan number), with \(O(n)\) work per generated string.
+- **Auxiliary Space Complexity:** \(O(n)\) for the recursion stack and current string, excluding the output storage.
+- **Output Space Complexity:** \(O(n \cdot C_n)\), where \(C_n\) is the nth Catalan number.
+
+### Important Concept: Backtracking
+
+Backtracking is an algorithmic technique in which we:
+
+1. Make a choice.
+2. Explore the possible outcomes recursively.
+3. Undo the choice to explore another possibility.
+
+In this problem, `pop_back()` performs the backtracking operation by removing the previously added bracket.
+
+**Key Takeaway:** By controlling the number of opening and closing brackets at every recursive step, we generate only valid parentheses combinations without needing to check invalid combinations separately.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
