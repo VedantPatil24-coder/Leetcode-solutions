@@ -2135,9 +2135,142 @@ In this problem, `pop_back()` performs the backtracking operation by removing th
 
 **Key Takeaway:** By controlling the number of opening and closing brackets at every recursive step, we generate only valid parentheses combinations without needing to check invalid combinations separately.
 
+## LeetCode 78: Subsets
 
+**Topic:** Recursion & Backtracking  
+**Difficulty:** Medium  
+**Approach:** Include / Exclude (Pick or Not Pick)
 
+### Problem Statement
+Given an integer array `nums` containing unique elements, return all possible subsets (the power set).
 
+- A subset can contain any number of elements, including zero.
+- The empty subset `[]` is also included.
+- The order of subsets does not matter.
+
+### Approach: Include / Exclude
+
+For every element in the array, we have two choices:
+
+1. **Include:** Add the current element to the subset.
+2. **Exclude:** Skip the current element.
+
+We recursively explore both choices for every element.
+
+### Algorithm
+
+1. Start recursion from index `0` with an empty list `curr`.
+2. If `i == nums.length`, we have considered every element.
+   - Add a copy of `curr` to the result list.
+   - Return from the recursive call.
+3. **Include the current element:**
+   - Add `nums[i]` to `curr`.
+   - Recursively call the function for `i + 1`.
+   - Remove the last element to undo the change (backtracking).
+4. **Exclude the current element:**
+   - Recursively call the function for `i + 1` without adding anything.
+5. Return the result containing all subsets.
+
+### Java Code
+
+```java
+class Solution {
+    private void solution(int[] nums, int i,
+                          List<Integer> curr,
+                          List<List<Integer>> res) {
+
+        if (i == nums.length) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        // Include nums[i]
+        curr.add(nums[i]);
+        solution(nums, i + 1, curr, res);
+        curr.remove(curr.size() - 1); // Backtracking
+
+        // Exclude nums[i]
+        solution(nums, i + 1, curr, res);
+    }
+
+    public List<List<Integer>> subsets(int[] nums) {
+        List<List<Integer>> res = new ArrayList<>();
+        List<Integer> curr = new ArrayList<>();
+
+        solution(nums, 0, curr, res);
+        return res;
+    }
+}
+```
+
+### Dry Run
+
+**Input:** `nums = [1, 2]`
+
+At every index, we have two choices: Include or Exclude.
+
+```text
+                       []
+                    /      \
+               Include 1   Exclude 1
+                 [1]          []
+               /    \        /   \
+          Include 2 Exclude 2 Include 2 Exclude 2
+             [1,2]    [1]      [2]      []
+```
+
+**Output:**
+```text
+[[1, 2], [1], [2], []]
+```
+
+### Important Concepts
+
+**1. Base Case**
+
+```java
+if (i == nums.length) {
+    res.add(new ArrayList<>(curr));
+    return;
+}
+```
+When all elements have been considered, store the current subset.
+
+**2. Backtracking**
+
+```java
+curr.remove(curr.size() - 1);
+```
+After exploring the include choice, remove the element to restore the previous state before exploring the exclude choice.
+
+**3. Why use `new ArrayList<>(curr)`?**
+
+We need to store a separate copy of the current subset. Otherwise, all entries could refer to the same list, which keeps changing during backtracking.
+
+### Complexity Analysis
+
+Let `n` be the number of elements in the input array.
+
+- **Time Complexity:** `O(n × 2ⁿ)`
+  - There are `2ⁿ` possible subsets.
+  - Copying each subset takes at most `O(n)` time.
+
+- **Auxiliary Space Complexity:** `O(n)`
+  - Recursion depth is `n`.
+  - The current subset can contain at most `n` elements.
+
+- **Result Space Complexity:** `O(n × 2ⁿ)`
+  - We store `2ⁿ` subsets, each containing up to `n` elements.
+
+### Key Takeaways
+
+- Every element has exactly two choices: Include or Exclude.
+- For `n` elements, the total number of subsets is `2ⁿ`.
+- Backtracking helps us reuse the same `curr` list.
+- Always undo changes before exploring another recursive path.
+- The empty subset is automatically generated when every element is excluded.
+
+**Pattern to Remember:** For subset problems, think of the Include / Exclude recursion tree first.
 
 
 
