@@ -1,0 +1,30 @@
+class Solution {
+    public int countGoodNumbers(long n) {
+        long even = (n + 1) / 2;
+        long odd = n / 2;
+
+        long a = myPow(5, even);
+        long b = myPow(4, odd);
+        return (int) ((a * b) % MOD);
+    }
+
+    private long myPow(int x, long n) {
+        long result = fastPow(x, n);
+        return result;
+    }
+
+    private static final long MOD = 1_000_000_007L;
+
+    private long fastPow(long x, long n) {
+        if (n == 0)
+            return 1;
+
+        long half = fastPow(x, n / 2);
+        long result = (half * half) % MOD; // mod after squaring
+
+        if (n % 2 == 1) {
+            result = (result * x) % MOD; // mod after the extra x
+        }
+        return result;
+    }
+}
