@@ -2271,8 +2271,236 @@ Let `n` be the number of elements in the input array.
 - The empty subset is automatically generated when every element is excluded.
 
 **Pattern to Remember:** For subset problems, think of the Include / Exclude recursion tree first.
+\
 
+## LeetCode 1922: Count Good Numbers
 
+**Topic:** Recursion, Binary Exponentiation, Fast Power  
+**Difficulty:** Medium  
+**Approach:** Recursive Fast Exponentiation
+
+### Problem Statement
+
+A digit string is called good if:
+
+- Digits at **even indices** (0-based) are even: `0, 2, 4, 6, 8` (5 choices).
+- Digits at **odd indices** are prime: `2, 3, 5, 7` (4 choices).
+
+Given an integer `n`, return the total number of good digit strings of length `n`, modulo `10^9 + 7`.
+
+### Approach
+
+Instead of generating every possible string, calculate the number of choices mathematically using multiplication and exponentiation.
+
+**1. Count even and odd positions**
+
+Since indexing starts from 0:
+
+- Even positions = `(n + 1) / 2`
+- Odd positions = `n / 2`
+
+For example, if `n = 4`:
+
+```text
+Index:       0    1    2    3
+Position:   Even Odd  Even Odd
+
+Choices:     5    4    5    4
+```
+
+**2. Calculate total combinations**
+
+Each even position has 5 choices, and each odd position has 4 choices.
+
+Therefore:
+
+\[
+Answer = 5^{even} \times 4^{odd}
+\]
+
+**3. Use Fast Exponentiation**
+
+Since `n` can be very large (up to \(10^{15}\)), calculating powers normally would be too slow.
+
+We use Binary Exponentiation, which reduces the time complexity from `O(n)` to `O(log n)`.
+
+### Fast Power Logic
+
+To calculate \(x^n\):
+
+- If `n == 0`, return `1`.
+- Recursively calculate \(x^{n/2}\).
+- Square the result.
+- If `n` is odd, multiply the result by `x`.
+- Apply modulo after multiplication to prevent overflow.
+
+Mathematical representation:
+
+For even `n`:
+
+\[
+x^n = (x^{n/2})^2
+\]
+
+For odd `n`:
+
+\[
+x^n = (x^{n/2})^2 \times x
+\]
+
+### Java Code
+
+```java
+class Solution {
+    private static final long MOD = 1_000_000_007L;
+
+    public int countGoodNumbers(long n) {
+        long even = (n + 1) / 2;
+        long odd = n / 2;
+
+        long a = myPow(5, even);
+        long b = myPow(4, odd);
+
+        return (int) ((a * b) % MOD);
+    }
+
+    private long myPow(int x, long n) {
+        long result = fastPow(x, n);
+        return result;
+    }
+
+    private long fastPow(long x, long n) {
+        if (n == 0)
+            return 1;
+
+        long half = fastPow(x, n / 2);
+        long result = (half * half) % MOD;
+
+        if (n % 2 == 1) {
+            result = (result * x) % MOD;
+        }
+
+        return result;
+    }
+}
+```
+
+### Dry Run
+
+**Input:** `n = 4`
+
+**Step 1: Calculate positions**
+
+```text
+even = (4 + 1) / 2 = 2
+odd  = 4 / 2     = 2
+```
+
+**Step 2: Calculate combinations**
+
+```text
+Even positions: 5² = 25
+Odd positions:  4² = 16
+```
+
+**Step 3: Multiply**
+
+\[
+Answer = 25 \times 16 = 400
+\]
+
+**Output:**
+
+```text
+400
+```
+
+### Understanding Binary Exponentiation
+
+Example: Calculate \(2^5\).
+
+```text
+fastPow(2, 5)
+    |
+    |-- fastPow(2, 2)
+            |
+            |-- fastPow(2, 1)
+                    |
+                    |-- fastPow(2, 0) = 1
+```
+
+Returning from recursion:
+
+```text
+fastPow(2, 0) = 1
+
+fastPow(2, 1) = 1 × 1 × 2 = 2
+
+fastPow(2, 2) = 2 × 2 = 4
+
+fastPow(2, 5) = 4 × 4 × 2 = 32
+```
+
+Therefore:
+
+\[
+2^5 = 32
+\]
+
+### Why Apply Modulo at Every Step?
+
+The value of \(5^{even}\) or \(4^{odd}\) can become extremely large.
+
+To prevent overflow, we apply modulo after every multiplication.
+
+Important property:
+
+\[
+(a \times b) \bmod M =
+((a \bmod M) \times (b \bmod M)) \bmod M
+\]
+
+Where:
+
+\[
+M = 10^9 + 7
+\]
+
+### Complexity Analysis
+
+Let `n` be the length of the digit string.
+
+| Operation | Time Complexity |
+|---|---|
+| Calculate even and odd positions | O(1) |
+| Calculate power of 5 | O(log n) |
+| Calculate power of 4 | O(log n) |
+| Final multiplication | O(1) |
+
+**Overall Time Complexity:**
+
+\[
+O(\log n)
+\]
+
+**Auxiliary Space Complexity:**
+
+\[
+O(\log n)
+\]
+
+The space is used by the recursive call stack of `fastPow()`.
+
+### Key Takeaways
+
+- Even indices have 5 possible digits.
+- Odd indices have 4 possible digits.
+- Total combinations can be calculated using the multiplication principle.
+- Binary Exponentiation reduces power calculation from `O(n)` to `O(log n)`.
+- For very large powers, always consider modular exponentiation.
+- The recursive approach divides the exponent by 2 at every call.
+
+**Pattern to Remember:** Whenever a problem requires calculating a very large power, think about Binary Exponentiation (Fast Power).
 
 
 
