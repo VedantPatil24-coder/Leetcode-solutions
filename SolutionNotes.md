@@ -2502,7 +2502,239 @@ The space is used by the recursive call stack of `fastPow()`.
 
 **Pattern to Remember:** Whenever a problem requires calculating a very large power, think about Binary Exponentiation (Fast Power).
 
+## LeetCode 39: Combination Sum
 
+**Topic:** Recursion & Backtracking  
+**Difficulty:** Medium  
+**Approach:** Pick / Not Pick (Include / Exclude)
+
+### Problem Statement
+
+Given an array of distinct positive integers `candidates` and a target integer `target`, return all unique combinations of candidates where the chosen numbers sum to `target`.
+
+- The same number can be chosen unlimited times.
+- Different combinations should be counted only once.
+- The order of combinations does not matter.
+
+### Approach: Pick / Not Pick
+
+For every candidate, we have two choices:
+
+1. **Pick:** Include the current candidate in the combination.
+2. **Not Pick:** Skip the current candidate and move to the next one.
+
+**Important:** Unlike the Subsets problem, when we pick an element, we do not increase the index because the same element can be used again.
+
+### Algorithm
+
+1. Start recursion from index `0` with the given target.
+2. If `i == candidates.length`:
+   - Check whether `target == 0`.
+   - If true, add a copy of the current combination `ds` to the answer.
+   - Return.
+3. **Pick the current candidate:**
+   - Check if `candidates[i] <= target`.
+   - Add `candidates[i]` to `ds`.
+   - Recursively call the function with the same index `i` and reduced target.
+   - Remove the last element to backtrack.
+4. **Not Pick the current candidate:**
+   - Move to the next index using `i + 1`.
+   - Keep the target unchanged.
+5. Return all valid combinations.
+
+### Java Code
+
+```java
+class Solution {
+    public List<List<Integer>> combinationSum(
+        int[] candidates, int target
+    ) {
+        List<List<Integer>> ans = new ArrayList<>();
+        List<Integer> ds = new ArrayList<>();
+
+        findCombination(0, candidates, target, ans, ds);
+        return ans;
+    }
+
+    public void findCombination(
+        int i, int[] candidates, int target,
+        List<List<Integer>> ans, List<Integer> ds
+    ) {
+        if (i == candidates.length) {
+            if (target == 0) {
+                ans.add(new ArrayList<>(ds));
+            }
+            return;
+        }
+
+        // Pick the current element
+        if (candidates[i] <= target) {
+            ds.add(candidates[i]);
+
+            findCombination(
+                i, candidates, target - candidates[i], ans, ds
+            );
+
+            ds.remove(ds.size() - 1); // Backtracking
+        }
+
+        // Not pick the current element
+        findCombination(i + 1, candidates, target, ans, ds);
+    }
+}
+```
+
+### Dry Run
+
+**Input:**
+
+```text
+candidates = [2, 3, 6, 7]
+target = 7
+```
+
+We explore two possibilities at each candidate: Pick or Not Pick.
+
+**Valid combinations:**
+
+```text
+Combination 1:
+2 + 2 + 3 = 7
+
+Combination 2:
+7 = 7
+```
+
+**Output:**
+
+```text
+[[2, 2, 3], [7]]
+```
+
+### Understanding the Recursion Tree
+
+For a simplified example:
+
+```text
+candidates = [2, 3]
+target = 7
+```
+
+```text
+                         (0, 7)
+                       /        \
+                   Pick 2      Not Pick 2
+                     |              |
+                  (0, 5)          (1, 7)
+                 /     \          /    \
+             Pick 2  Not Pick 2 Pick 3  Not Pick 3
+               |        |         |
+             (0, 3)   (1, 5)    (1, 4)
+```
+
+Here, `(index, target)` represents the current recursive state.
+
+Notice:
+
+- When we pick `2`, the index remains `0`.
+- When we don't pick `2`, the index becomes `1`.
+- The target decreases only when an element is picked.
+
+### Important Concepts
+
+**1. Why do we pass the same index when picking?**
+
+```java
+findCombination(i, candidates, target-candidates[i], ans, ds);
+```
+
+Because the problem allows us to use the same candidate multiple times.
+
+For example, `2` can be selected repeatedly:
+
+```text
+2 + 2 + 2 + ...
+```
+
+**2. Why do we use `i + 1` when not picking?**
+
+```java
+findCombination(i + 1, candidates, target, ans, ds);
+```
+
+Because we have decided not to use the current candidate anymore. We move to the next candidate.
+
+**3. Why do we subtract the candidate from the target?**
+
+```java
+target - candidates[i]
+```
+
+This keeps track of the remaining sum required to reach the original target.
+
+**4. Why is backtracking necessary?**
+
+```java
+ds.remove(ds.size() - 1);
+```
+
+After exploring the pick option, we remove the last element to restore the previous combination before exploring the not-pick option.
+
+**5. Why check `target == 0`?**
+
+When the remaining target becomes zero, we have found a valid combination.
+
+Our implementation checks this at the base case, when all candidate indices have been exhausted.
+
+### Complexity Analysis
+
+Let:
+- `N` = number of candidates.
+- `T` = target.
+- `m` = smallest candidate value.
+
+**Time Complexity:**
+
+The recursion explores different combinations, and a candidate can be selected multiple times.
+
+The worst-case number of recursive possibilities can be exponential. A commonly used upper-bound style estimate for positive integer candidates is:
+
+\[
+O\left(N \times 2^{T/m}\right)
+\]
+
+This is a loose bound; actual complexity depends on candidate values and the number of valid combinations.
+
+**Auxiliary Space Complexity:**
+
+\[
+O(T/m + N)
+\]
+
+- `O(T/m)` for the maximum recursion depth.
+- `O(N)` for recursion/index-related overhead is not separately required here; the recursion depth itself is bounded by the number of picks plus skips.
+
+**Result Space Complexity:**
+
+Depends on the number of valid combinations and the size of each combination.
+
+### Key Takeaways
+
+- This problem uses the Pick / Not Pick recursion pattern.
+- Picking an element keeps the index unchanged.
+- Not picking an element moves to the next index.
+- The target decreases only when an element is selected.
+- Backtracking restores the previous state.
+- The same candidate can be selected unlimited times.
+- Using the same index while picking is the key difference from problems where each element can be used only once.
+
+**Pattern to Remember:**
+
+For Combination Sum:
+- Pick → `i`
+- Not Pick → `i + 1`
+- Pick → `target - candidates[i]`
+- Not Pick → `target` remains unchanged.
 
 
 
