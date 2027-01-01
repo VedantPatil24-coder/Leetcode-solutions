@@ -2736,7 +2736,297 @@ For Combination Sum:
 - Pick → `target - candidates[i]`
 - Not Pick → `target` remains unchanged.
 
+## LeetCode 40: Combination Sum II
 
+**Topic:** Recursion & Backtracking  
+**Difficulty:** Medium  
+**Approach:** Backtracking with Sorting and Duplicate Skipping
+
+### Problem Statement
+
+Given a collection of candidate numbers `candidates` and a target integer `target`, find all unique combinations where the chosen numbers sum to the target.
+
+- Each number in `candidates` can be used **only once**.
+- The solution must not contain duplicate combinations.
+- The order of combinations does not matter.
+
+### Approach
+
+Unlike Combination Sum I, we cannot reuse the same element multiple times.
+
+We use **Sorting + Backtracking** to generate unique combinations.
+
+**Main idea:**
+
+1. Sort the array.
+2. Start exploring candidates from the current `start` index.
+3. Pick an element and recursively search for the remaining target.
+4. Move to `i + 1` because each element can be used only once.
+5. Skip duplicate elements at the same recursion level.
+6. Backtrack by removing the last selected element.
+
+### Algorithm
+
+1. Create an empty result list `res`.
+2. Sort the candidates array using `Arrays.sort()`.
+3. Call the recursive `solve()` function with:
+   - `start = 0`
+   - Empty current combination `curr`
+   - Original target.
+4. If `target == 0`:
+   - Add a copy of `curr` to the result.
+   - Return.
+5. Run a loop from `start` to the end of the array.
+6. Skip duplicates using:
+
+   ```java
+   if (i > start && nums[i] == nums[i - 1]) continue;
+   ```
+
+7. If the current element is greater than the remaining target, stop the loop because the array is sorted.
+8. Pick the current element and recursively call `solve()` with `i + 1`.
+9. Remove the last element to backtrack.
+10. Return all unique combinations.
+
+### Java Code
+
+```java
+class Solution {
+    public List<List<Integer>> combinationSum2(
+        int[] candidates, int target
+    ) {
+        List<List<Integer>> res = new ArrayList<>();
+
+        Arrays.sort(candidates);
+
+        solve(candidates, target, 0,
+              new ArrayList<>(), res);
+
+        return res;
+    }
+
+    private void solve(
+        int[] nums, int target, int start,
+        List<Integer> curr, List<List<Integer>> res
+    ) {
+        if (target == 0) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = start; i < nums.length; i++) {
+
+            // Skip duplicates at the same recursion level
+            if (i > start && nums[i] == nums[i - 1])
+                continue;
+
+            // No need to explore larger elements
+            if (nums[i] > target)
+                break;
+
+            curr.add(nums[i]);
+
+            // Move to the next index (element used once)
+            solve(nums, target - nums[i], i + 1,
+                  curr, res);
+
+            curr.remove(curr.size() - 1); // Backtracking
+        }
+    }
+}
+```
+
+### Dry Run
+
+**Input:**
+
+```text
+candidates = [10, 1, 2, 7, 6, 1, 5]
+target = 8
+```
+
+**Step 1: Sort the array**
+
+```text
+[1, 1, 2, 5, 6, 7, 10]
+```
+
+**Step 2: Explore possible combinations**
+
+Some valid paths:
+
+```text
+1 → 1 → 6
+1 → 2 → 5
+1 → 7
+2 → 6
+```
+
+Each combination adds up to the target `8`.
+
+**Output:**
+
+```text
+[
+    [1, 1, 6],
+    [1, 2, 5],
+    [1, 7],
+    [2, 6]
+]
+```
+
+### Understanding Duplicate Skipping
+
+This is one of the most important parts of the problem.
+
+```java
+if (i > start && nums[i] == nums[i - 1])
+    continue;
+```
+
+**Why do we need this?**
+
+Consider:
+
+```text
+nums = [1, 1, 2]
+target = 3
+```
+
+Without duplicate skipping, we could generate:
+
+```text
+[1, 2]
+[1, 2]
+```
+
+Both combinations are identical.
+
+The condition ensures that we skip repeated values at the same recursion level.
+
+**Why `i > start`?**
+
+- `i == start`: The first occurrence at the current recursion level is allowed.
+- `i > start`: If the current element equals the previous one, skip it.
+
+Important: This does not prevent selecting duplicate values at different recursion levels.
+
+For example, `[1, 1, 6]` is a valid combination because the two `1`s come from different positions in the original array.
+
+### Why Sort the Array?
+
+```java
+Arrays.sort(candidates);
+```
+
+Sorting serves two purposes:
+
+**1. Duplicate handling**
+
+Adjacent duplicate elements can be easily identified and skipped.
+
+**2. Early termination**
+
+```java
+if (nums[i] > target)
+    break;
+```
+
+Since the array is sorted, if the current element exceeds the remaining target, all subsequent elements will also exceed it.
+
+Therefore, we can stop exploring that loop.
+
+### Important Concepts
+
+**1. Why do we use `i + 1`?**
+
+```java
+solve(nums, target - nums[i], i + 1, curr, res);
+```
+
+Each element can be used only once, so we move to the next index after selecting an element.
+
+**2. Why use a `for` loop instead of Pick / Not Pick recursion?**
+
+The loop allows us to explore every possible next candidate from the current starting position.
+
+Each recursive call handles the selection of one element.
+
+**3. Why do we use `start`?**
+
+It ensures that we only explore elements from the current position onwards.
+
+This avoids generating the same combination in different orders.
+
+**4. Why do we backtrack?**
+
+```java
+curr.remove(curr.size() - 1);
+```
+
+After exploring a particular candidate, we remove it to restore the previous combination before trying another candidate.
+
+**5. Why copy `curr`?**
+
+```java
+res.add(new ArrayList<>(curr));
+```
+
+We store an independent copy because `curr` continues changing during backtracking.
+
+### Complexity Analysis
+
+Let:
+- `N` = number of elements in the candidates array.
+- `T` = target.
+- `m` = smallest positive candidate.
+
+**Time Complexity:**
+
+- Sorting: `O(N log N)`
+- Backtracking: Exponential in the worst case, as we explore subsets of candidates.
+- Copying valid combinations: Depends on the number and size of valid combinations.
+
+A useful upper-bound representation is:
+
+\[
+O(N \log N + N \times 2^N)
+\]
+
+**Auxiliary Space Complexity:**
+
+\[
+O(N)
+\]
+
+- Recursion depth is at most `N`.
+- Current combination can contain at most `N` elements.
+- Sorting may also use additional implementation-dependent space.
+
+**Result Space Complexity:**
+
+Depends on the number of valid unique combinations and their sizes.
+
+### Key Takeaways
+
+- Sorting is essential for duplicate handling and early termination.
+- Each candidate can be selected only once.
+- Use `i + 1` in the recursive call.
+- Skip duplicates only at the same recursion level.
+- `i > start` ensures the first occurrence is still considered.
+- Use `break` when the current candidate exceeds the remaining target.
+- Backtracking restores the previous combination.
+
+**Pattern to Remember:**
+
+For Combination Sum II:
+
+- Sort the array first.
+- Use a `for` loop from `start`.
+- Skip duplicates using `i > start`.
+- Pick → `i + 1`.
+- Reduce the remaining target.
+- Backtrack after every recursive call.
 
 
 
