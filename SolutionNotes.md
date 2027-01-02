@@ -3028,7 +3028,297 @@ For Combination Sum II:
 - Reduce the remaining target.
 - Backtrack after every recursive call.
 
+## LeetCode 90: Subsets II
 
+**Topic:** Recursion & Backtracking  
+**Difficulty:** Medium  
+**Approach:** Backtracking with Sorting and Duplicate Skipping
+
+### Problem Statement
+
+Given an integer array `nums` that may contain duplicates, return all possible subsets (the power set).
+
+- The solution must not contain duplicate subsets.
+- Every element can be used at most once in a subset.
+- The empty subset `[]` must also be included.
+- The order of subsets does not matter.
+
+### Approach
+
+We use **Sorting + Backtracking** to generate all unique subsets.
+
+The main idea is to explore every possible element that can be added to the current subset.
+
+Unlike the Include / Exclude approach used in Subsets I, here we use a `for` loop to explore possible choices.
+
+**Steps:**
+
+1. Sort the array so duplicate elements become adjacent.
+2. Start recursion from index `0`.
+3. Add a copy of the current subset to the result at every recursive call.
+4. Use a `for` loop to explore elements from the current `start` index.
+5. Skip duplicate elements at the same recursion level.
+6. Add the current element to the subset.
+7. Recursively explore the remaining elements using `i + 1`.
+8. Backtrack by removing the last added element.
+
+### Java Code
+
+```java
+class Solution {
+    public List<List<Integer>> subsetsWithDup(int[] nums) {
+        List<List<Integer>> res = new ArrayList<>();
+        List<Integer> curr = new ArrayList<>();
+
+        Arrays.sort(nums);
+
+        helper(nums, 0, curr, res);
+        return res;
+    }
+
+    private void helper(
+        int[] nums, int start,
+        List<Integer> curr,
+        List<List<Integer>> res
+    ) {
+        res.add(new ArrayList<>(curr));
+
+        for (int i = start; i < nums.length; i++) {
+
+            // Skip duplicates at the same recursion level
+            if (i > start && nums[i] == nums[i - 1])
+                continue;
+
+            curr.add(nums[i]);
+
+            helper(nums, i + 1, curr, res);
+
+            curr.remove(curr.size() - 1); // Backtracking
+        }
+    }
+}
+```
+
+### Dry Run
+
+**Input:**
+
+```text
+nums = [1, 2, 2]
+```
+
+**Step 1: Sort the array**
+
+```text
+[1, 2, 2]
+```
+
+**Step 2: Generate subsets**
+
+Start with an empty subset.
+
+```text
+[]
+```
+
+Pick `1`:
+
+```text
+[1]
+```
+
+From `[1]`, pick the first `2`:
+
+```text
+[1, 2]
+```
+
+From `[1, 2]`, pick the second `2`:
+
+```text
+[1, 2, 2]
+```
+
+Backtrack and explore the remaining choices.
+
+At the root level, the second occurrence of `2` is skipped because the first occurrence has already been explored at that level.
+
+**Output:**
+
+```text
+[
+    [],
+    [1],
+    [1, 2],
+    [1, 2, 2],
+    [2],
+    [2, 2]
+]
+```
+
+### Understanding the Recursion Tree
+
+For:
+
+```text
+nums = [1, 2, 2]
+```
+
+The recursion tree looks like:
+
+```text
+                         []
+                    /    |    \
+                   1     2     2 (Skip)
+                  / \
+                2    2 (Skip)
+               /
+              2
+```
+
+The actual valid subsets are:
+
+```text
+[]
+[1]
+[1, 2]
+[1, 2, 2]
+[2]
+[2, 2]
+```
+
+**Important:** Duplicate skipping happens at the same recursion level, not across different recursion levels.
+
+This allows us to generate `[2, 2]` while preventing duplicate `[2]` subsets.
+
+### Important Concepts
+
+**1. Why sort the array?**
+
+```java
+Arrays.sort(nums);
+```
+
+Sorting places duplicate elements next to each other.
+
+For example:
+
+```text
+Before sorting: [2, 1, 2]
+After sorting:  [1, 2, 2]
+```
+
+Now we can easily identify and skip duplicates.
+
+**2. Why add the subset at the beginning of every recursive call?**
+
+```java
+res.add(new ArrayList<>(curr));
+```
+
+Unlike Combination Sum II, we don't have a target or a specific stopping condition.
+
+Every current subset is a valid answer.
+
+Therefore, we add it to the result immediately before exploring further elements.
+
+**3. Why use `i > start`?**
+
+```java
+if (i > start && nums[i] == nums[i - 1])
+    continue;
+```
+
+This is the most important condition in the problem.
+
+- `i == start`: First occurrence at the current recursion level. Allow it.
+- `i > start`: If the current element equals the previous one, skip it.
+
+This ensures that duplicate subsets are not generated.
+
+**4. Why use `i + 1`?**
+
+```java
+helper(nums, i + 1, curr, res);
+```
+
+Each array element can be selected only once.
+
+Moving to `i + 1` ensures that we only consider elements appearing after the current element.
+
+**5. Why backtracking?**
+
+```java
+curr.remove(curr.size() - 1);
+```
+
+After exploring a particular element, we remove it to restore the previous subset before trying another choice.
+
+**6. Why use `new ArrayList<>(curr)`?**
+
+```java
+res.add(new ArrayList<>(curr));
+```
+
+It creates an independent copy of the current subset.
+
+Without copying, all entries could refer to the same list, which changes during backtracking.
+
+### Complexity Analysis
+
+Let `N` be the number of elements in the input array.
+
+**Time Complexity:**
+
+- Sorting: `O(N log N)`
+- Generating subsets: `O(N × 2^N)` in the worst case.
+- Copying subsets: Up to `O(N × 2^N)`.
+
+Overall:
+
+\[
+O(N\log N + N \times 2^N)
+\]
+
+**Auxiliary Space Complexity:**
+
+\[
+O(N)
+\]
+
+- Recursion depth: At most `N`.
+- Current subset: At most `N` elements.
+- Sorting may require additional implementation-dependent space.
+
+**Result Space Complexity:**
+
+\[
+O(N \times 2^N)
+\]
+
+In the worst case, all elements are distinct, resulting in `2^N` subsets.
+
+### Key Takeaways
+
+- Sorting is necessary for identifying duplicates.
+- Every recursive call represents a valid subset.
+- Use a `for` loop to explore possible next elements.
+- Use `i + 1` because each element can be used only once.
+- Skip duplicates using `i > start`.
+- Backtracking restores the previous subset.
+- The number of unique subsets is at most `2^N`.
+
+**Pattern to Remember:**
+
+For Subsets II:
+
+1. Sort the array.
+2. Add the current subset to the result.
+3. Iterate from `start`.
+4. Skip duplicates at the same recursion level.
+5. Pick the element.
+6. Recurse using `i + 1`.
+7. Backtrack.
 
 
 
